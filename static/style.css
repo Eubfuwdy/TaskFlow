@@ -1,0 +1,256 @@
+/* static/style.css - TEMA DARK */
+:root {
+  /* Cores do Tema Escuro */
+  --sidebar-bg: #0d1117; /* Quase preto (estilo GitHub Dark) */
+  --sidebar-text: #c9d1d9; /* Branco suave */
+  --main-bg: #161b22; /* Fundo principal escuro */
+  --card-bg: #21262d; /* Fundo dos cartões/tarefas */
+  --text-color: #e6edf3; /* Texto principal claro */
+  --text-muted: #8b949e; /* Texto secundário (datas) */
+
+  --accent-color: #58a6ff; /* Azul mais claro para contraste */
+  --success-color: #238636; /* Verde mais sóbrio */
+  --danger-color: #da3633; /* Vermelho mais suave */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  height: 100vh;
+  background-color: var(--main-bg);
+  color: var(--text-color); /* Aplica a cor do texto no corpo todo */
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #30363d; /* Borda sutil para separar */
+}
+.sidebar h2 {
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  color: var(--text-color);
+}
+
+.add-project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #30363d;
+}
+.add-project-form input {
+  padding: 8px;
+  border: 1px solid #30363d;
+  background-color: var(--main-bg);
+  color: var(--text-color);
+  border-radius: 4px;
+}
+.add-project-form input::placeholder {
+  color: var(--text-muted);
+}
+.add-project-form button {
+  padding: 8px;
+  background-color: var(--accent-color);
+  color: white; /* Texto do botão mantém branco */
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.add-project-form button:hover {
+  opacity: 0.9;
+}
+
+#lista-projetos {
+  list-style: none;
+  overflow-y: auto;
+}
+.projeto-item {
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-bottom: 5px;
+  transition: background 0.2s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sidebar-text);
+}
+.projeto-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.projeto-item.ativo {
+  background-color: var(--accent-color);
+  color: white;
+}
+/* Botão de Excluir Projeto na Sidebar */
+.btn-delete-proj {
+  background: none;
+  border: none;
+  color: var(--danger-color);
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 4px;
+  opacity: 0.7;
+  transition: 0.2s;
+  font-size: 0.9rem;
+}
+.btn-delete-proj:hover {
+  background-color: rgba(218, 54, 51, 0.2);
+  opacity: 1;
+}
+
+/* --- MAIN CONTENT --- */
+.main-content {
+  background-color: var(--main-bg);
+  padding: 30px;
+  overflow-y: auto;
+}
+
+#projeto-header {
+  background: var(--card-bg); /* Mudou para card-bg */
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  margin-bottom: 25px;
+}
+#projeto-titulo-ativo {
+  margin-bottom: 10px;
+  color: var(--text-color);
+}
+.projeto-info {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+#projeto-placeholder {
+  text-align: center;
+  color: var(--text-muted);
+  margin-top: 50px;
+  font-size: 1.2rem;
+}
+
+/* --- ÁREA DE TAREFAS --- */
+.add-task-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.add-task-bar input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #30363d;
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border-radius: 6px;
+}
+.add-task-bar input::placeholder {
+  color: var(--text-muted);
+}
+.add-task-bar input[type="date"] {
+  color: var(--text-color); /* Garante que a data seja visível */
+  color-scheme: dark; /* Força o calendário do navegador a ser escuro */
+}
+
+.add-task-bar button {
+  padding: 0 20px;
+  background-color: var(--success-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* LISTA DE TAREFAS (SIMPLES) */
+.simple-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  background: var(--card-bg); /* Fundo do cartão escuro */
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.task-row:hover {
+  transform: translateX(5px);
+  border-color: var(--accent-color);
+}
+
+/* Bolinhas de Status */
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+.dot-green {
+  background-color: var(--success-color);
+  box-shadow: 0 0 5px var(--success-color);
+}
+.dot-red {
+  background-color: var(--danger-color);
+  box-shadow: 0 0 5px var(--danger-color);
+}
+.dot-gray {
+  background-color: var(--text-muted);
+}
+
+/* Conteúdo da Tarefa */
+.task-content {
+  flex-grow: 1;
+}
+.task-title {
+  font-size: 1.1em;
+  font-weight: 500;
+  display: block;
+  color: var(--text-color);
+}
+.task-date {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+.completed-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Botão de Check/Concluir */
+.check-btn {
+  background: none;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 5px 10px;
+  margin-left: 10px;
+  transition: 0.2s;
+  color: var(--text-color);
+}
+.check-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}

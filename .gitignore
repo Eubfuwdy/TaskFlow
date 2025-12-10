@@ -1,0 +1,13 @@
+# Ignorar ambiente virtual
+venv/
+env/
+
+# Ignorar arquivos compilados do Python
+__pycache__/
+*.pyc
+
+# Ignorar banco de dados 
+data/projetos.db
+
+# Ignorar arquivos de sistema
+.DS_Store

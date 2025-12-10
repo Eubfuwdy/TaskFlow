@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organizador de Projetos</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <h2><i class="fas fa-project-diagram"></i> Projetos</h2>
+
+      <div class="add-project-form">
+        <input
+          type="text"
+          id="novo-projeto-nome"
+          placeholder="Nome do Projeto..."
+        />
+        <input
+          type="text"
+          id="novo-projeto-deps"
+          placeholder="Libs (ex: Flask, React)..."
+        />
+        <button onclick="criarProjeto()"><i class="fas fa-plus"></i></button>
+      </div>
+
+      <ul id="lista-projetos"></ul>
+    </aside>
+
+    <main class="main-content">
+      <header id="projeto-header" style="display: none">
+        <h1 id="projeto-titulo-ativo">Selecione um Projeto</h1>
+        <div class="projeto-info">
+          <strong>Dependências:</strong> <span id="projeto-deps-ativo">-</span>
+        </div>
+      </header>
+
+      <div id="projeto-placeholder">
+        <p>👈 Crie ou selecione um projeto na barra lateral para começar.</p>
+      </div>
+
+      <section id="area-tarefas" style="display: none">
+        <div class="add-task-bar">
+          <input
+            type="text"
+            id="nova-tarefa-titulo"
+            placeholder="Nova tarefa neste projeto..."
+          />
+          <input type="date" id="nova-tarefa-prazo" title="Prazo de entrega" />
+          <button onclick="criarTarefa()">Adicionar Tarefa</button>
+        </div>
+
+        <ul id="lista-tarefas" class="simple-list"></ul>
+      </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>
