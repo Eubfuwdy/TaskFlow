@@ -16,6 +16,10 @@ function carregarProjetos() {
       projetos.forEach((projeto) => {
         const li = document.createElement("li");
         li.className = "projeto-item";
+
+        if (projetoAtualId && projeto.id == projetoAtualId) {
+          li.classList.add("ativo");
+        }
         li.dataset.id = projeto.id;
 
         // Clique no LI seleciona o projeto

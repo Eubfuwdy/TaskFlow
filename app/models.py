@@ -1,4 +1,5 @@
 from app import db
+from datetime import date
 
 class Projeto(db.Model):
     __tablename__ = 'projetos'
@@ -10,7 +11,8 @@ class Projeto(db.Model):
     # Relacionamento: Ao deletar projeto, deleta tarefas
     tarefas = db.relationship('Tarefa', backref='projeto', cascade="all, delete-orphan")
 
-    def get_progresso(self):
+    @property
+    def progresso(self):
         total_tarefas = len(self.tarefas)
         if total_tarefas == 0:
             return 0
@@ -26,7 +28,7 @@ class Projeto(db.Model):
             'id': self.id,
             'nome': self.nome,
             'dependencias': self.dependencias,
-            'progresso': self.get_progresso() # Envia a % para o frontend
+            'progresso': self.progresso
         }
 
 class Tarefa(db.Model):
@@ -34,7 +36,7 @@ class Tarefa(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(200), nullable=False)
-    prazo = db.Column(db.String(20))
+    prazo = db.Column(db.Date)
     status = db.Column(db.String(20), default='todo')
     projeto_id = db.Column(db.Integer, db.ForeignKey('projetos.id'), nullable=False)
 
@@ -42,7 +44,7 @@ class Tarefa(db.Model):
         return {
             'id': self.id,
             'titulo': self.titulo,
-            'prazo': self.prazo,
+            'prazo': self.prazo.isoformat() if self.prazo else None,
             'status': self.status,
             "projeto_id": self.projeto_id
         }
