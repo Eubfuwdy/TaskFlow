@@ -18,25 +18,28 @@ function carregarProjetos() {
         li.className = "projeto-item";
         li.dataset.id = projeto.id;
 
-        // HTML do item da lista + Botão de Excluir
-        li.innerHTML = `
-                    <span onclick="selecionarProjeto(${projeto.id}, '${
-          projeto.nome
-        }', '${projeto.dependencias || ""}')" style="flex-grow:1;">
-                        ${projeto.nome}
-                    </span>
-                    <button class="btn-delete-proj" onclick="deletarProjeto(${
-                      projeto.id
-                    }, event)">
-                        <i class="fas fa-times"></i>
-                    </button>
-                `;
+        // 1. Cria o SPAN com o nome do projeto (Seguro)
+        const spanNome = document.createElement("span");
+        spanNome.textContent = projeto.nome;
+        spanNome.style.flexGrow = "1";
+        spanNome.onclick = () =>
+          selecionarProjeto(projeto.id, projeto.nome, projeto.dependencias);
+
+        // 2. Cria o BOTÃO de excluir
+        const btnDelete = document.createElement("button");
+        btnDelete.className = "btn-delete-proj";
+        btnDelete.innerHTML = '<i class="fas fa-times"></i>';
+        btnDelete.onclick = (event) => deletarProjeto(projeto.id, event);
+
+        li.appendChild(spanNome);
+        li.appendChild(btnDelete);
 
         lista.appendChild(li);
       });
     });
 }
 
+// ESTA ERA A FUNÇÃO QUE FALTAVA
 function criarProjeto() {
   const nomeInput = document.getElementById("novo-projeto-nome");
   const depsInput = document.getElementById("novo-projeto-deps");
@@ -55,12 +58,11 @@ function criarProjeto() {
       nomeInput.value = "";
       depsInput.value = "";
       carregarProjetos();
-    });
+    })
+    .catch((error) => console.error("Erro ao criar projeto:", error));
 }
 
-// NOVA FUNÇÃO: Deletar Projeto
 function deletarProjeto(id, event) {
-  // O event.stopPropagation() impede que, ao clicar no X, o projeto seja selecionado
   if (event) event.stopPropagation();
 
   if (
@@ -73,7 +75,6 @@ function deletarProjeto(id, event) {
   fetch(`/api/projetos/${id}`, {
     method: "DELETE",
   }).then(() => {
-    // Se o projeto deletado era o que estava aberto, limpa a tela
     if (projetoAtualId === id) {
       document.getElementById("projeto-header").style.display = "none";
       document.getElementById("area-tarefas").style.display = "none";
@@ -106,14 +107,14 @@ function selecionarProjeto(id, nome, deps) {
   carregarTarefas(id);
 }
 
-// --- TAREFAS (CORRIGIDO PARA LISTA SIMPLES) ---
+// --- TAREFAS ---
 
 function carregarTarefas(projetoId) {
   fetch(`/api/projetos/${projetoId}/tarefas`)
     .then((response) => response.json())
     .then((tarefas) => {
       const lista = document.getElementById("lista-tarefas");
-      lista.innerHTML = ""; // Limpa a lista antes de adicionar
+      lista.innerHTML = "";
 
       const hoje = new Date().toISOString().split("T")[0];
 
@@ -127,35 +128,49 @@ function carregarTarefas(projetoId) {
         const li = document.createElement("li");
         li.className = "task-row";
 
-        // Lógica das Cores
+        // Lógica de Status e Cores
         let corClasse = "dot-gray";
+        let classeTexto = "task-title";
         let textoPrazo = tarefa.prazo ? formatarData(tarefa.prazo) : "";
-        let classeTexto = "";
 
         if (tarefa.status === "done") {
           corClasse = "dot-green";
-          classeTexto = "completed-text";
+          classeTexto += " completed-text";
         } else if (tarefa.prazo && tarefa.prazo < hoje) {
           corClasse = "dot-red";
           textoPrazo += " (Atrasado!)";
         }
 
-        li.innerHTML = `
-                    <div class="status-dot ${corClasse}"></div>
-                    
-                    <div class="task-content">
-                        <span class="task-title ${classeTexto}">${
-          tarefa.titulo
-        }</span>
-                        <small class="task-date">${textoPrazo}</small>
-                    </div>
+        // --- MONTAGEM SEGURA ---
 
-                    <button class="check-btn" onclick="toggleConcluir(${
-                      tarefa.id
-                    }, '${tarefa.status}')">
-                        ${tarefa.status === "done" ? "↩️" : "✅"}
-                    </button>
-                `;
+        // 1. Bolinha
+        const divDot = document.createElement("div");
+        divDot.className = `status-dot ${corClasse}`;
+
+        // 2. Conteúdo
+        const divContent = document.createElement("div");
+        divContent.className = "task-content";
+
+        const spanTitulo = document.createElement("span");
+        spanTitulo.className = classeTexto;
+        spanTitulo.textContent = tarefa.titulo; // Proteção XSS
+
+        const smallData = document.createElement("small");
+        smallData.className = "task-date";
+        smallData.textContent = textoPrazo;
+
+        divContent.appendChild(spanTitulo);
+        divContent.appendChild(smallData);
+
+        // 3. Botão Check
+        const btnCheck = document.createElement("button");
+        btnCheck.className = "check-btn";
+        btnCheck.textContent = tarefa.status === "done" ? "↩️" : "✅";
+        btnCheck.onclick = () => toggleConcluir(tarefa.id, tarefa.status);
+
+        li.appendChild(divDot);
+        li.appendChild(divContent);
+        li.appendChild(btnCheck);
 
         lista.appendChild(li);
       });
@@ -185,8 +200,9 @@ function criarTarefa() {
     .then(() => {
       tituloInput.value = "";
       prazoInput.value = "";
-      carregarTarefas(projetoAtualId); // Recarrega a lista imediatamente
-    });
+      carregarTarefas(projetoAtualId);
+    })
+    .catch((err) => console.error("Erro ao criar tarefa", err));
 }
 
 function toggleConcluir(id, statusAtual) {
@@ -201,7 +217,6 @@ function toggleConcluir(id, statusAtual) {
   });
 }
 
-// Auxiliar para formatar data (opcional, deixa a data bonita: DD/MM/AAAA)
 function formatarData(dataYMD) {
   if (!dataYMD) return "";
   const [ano, mes, dia] = dataYMD.split("-");
