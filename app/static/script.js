@@ -18,20 +18,49 @@ function carregarProjetos() {
         li.className = "projeto-item";
         li.dataset.id = projeto.id;
 
-        // 1. Cria o SPAN com o nome do projeto (Seguro)
-        const spanNome = document.createElement("span");
-        spanNome.textContent = projeto.nome;
-        spanNome.style.flexGrow = "1";
-        spanNome.onclick = () =>
+        // Clique no LI seleciona o projeto
+        li.onclick = (e) => {
+          // Se clicou no botão de excluir, não seleciona
+          if (e.target.closest(".btn-delete-proj")) return;
           selecionarProjeto(projeto.id, projeto.nome, projeto.dependencias);
+        };
 
-        // 2. Cria o BOTÃO de excluir
+        // --- CONTEÚDO DO PROJETO (Nome + Barra) ---
+        const divInfo = document.createElement("div");
+        divInfo.className = "projeto-info-container";
+
+        // 1. Nome
+        const divNome = document.createElement("div");
+        divNome.textContent = projeto.nome;
+        divNome.style.fontWeight = "bold";
+
+        // 2. Barra de Progresso
+        const divBarraBg = document.createElement("div");
+        divBarraBg.className = "progress-bar-bg";
+
+        const divBarraFill = document.createElement("div");
+        divBarraFill.className = "progress-bar-fill";
+        // Usa a porcentagem vinda do Python
+        divBarraFill.style.width = `${projeto.progresso}%`;
+
+        // Muda a cor se estiver 100% completo
+        if (projeto.progresso === 100) {
+          divBarraFill.style.backgroundColor = "#4CAF50"; // Verde
+        } else {
+          divBarraFill.style.backgroundColor = "#2196F3"; // Azul
+        }
+
+        divBarraBg.appendChild(divBarraFill);
+        divInfo.appendChild(divNome);
+        divInfo.appendChild(divBarraBg);
+
+        // --- BOTÃO EXCLUIR ---
         const btnDelete = document.createElement("button");
         btnDelete.className = "btn-delete-proj";
         btnDelete.innerHTML = '<i class="fas fa-times"></i>';
         btnDelete.onclick = (event) => deletarProjeto(projeto.id, event);
 
-        li.appendChild(spanNome);
+        li.appendChild(divInfo);
         li.appendChild(btnDelete);
 
         lista.appendChild(li);
@@ -39,7 +68,11 @@ function carregarProjetos() {
     });
 }
 
-// ESTA ERA A FUNÇÃO QUE FALTAVA
+function crearProjeto() {
+  // Função corrigida (nome antigo estava criarProjeto, mantendo padrão)
+  criarProjeto();
+}
+
 function criarProjeto() {
   const nomeInput = document.getElementById("novo-projeto-nome");
   const depsInput = document.getElementById("novo-projeto-deps");
@@ -64,17 +97,9 @@ function criarProjeto() {
 
 function deletarProjeto(id, event) {
   if (event) event.stopPropagation();
+  if (!confirm("Tem certeza que deseja excluir este projeto?")) return;
 
-  if (
-    !confirm(
-      "Tem certeza que deseja excluir este projeto e todas as suas tarefas?"
-    )
-  )
-    return;
-
-  fetch(`/api/projetos/${id}`, {
-    method: "DELETE",
-  }).then(() => {
+  fetch(`/api/projetos/${id}`, { method: "DELETE" }).then(() => {
     if (projetoAtualId === id) {
       document.getElementById("projeto-header").style.display = "none";
       document.getElementById("area-tarefas").style.display = "none";
@@ -88,18 +113,15 @@ function deletarProjeto(id, event) {
 function selecionarProjeto(id, nome, deps) {
   projetoAtualId = id;
 
-  // Atualiza visual da sidebar
   document
     .querySelectorAll(".projeto-item")
     .forEach((el) => el.classList.remove("ativo"));
   const itemAtivo = document.querySelector(`.projeto-item[data-id='${id}']`);
   if (itemAtivo) itemAtivo.classList.add("ativo");
 
-  // Atualiza cabeçalho
   document.getElementById("projeto-titulo-ativo").textContent = nome;
   document.getElementById("projeto-deps-ativo").textContent = deps || "Nenhuma";
 
-  // Troca as telas
   document.getElementById("projeto-placeholder").style.display = "none";
   document.getElementById("projeto-header").style.display = "block";
   document.getElementById("area-tarefas").style.display = "block";
@@ -115,7 +137,6 @@ function carregarTarefas(projetoId) {
     .then((tarefas) => {
       const lista = document.getElementById("lista-tarefas");
       lista.innerHTML = "";
-
       const hoje = new Date().toISOString().split("T")[0];
 
       if (tarefas.length === 0) {
@@ -128,10 +149,9 @@ function carregarTarefas(projetoId) {
         const li = document.createElement("li");
         li.className = "task-row";
 
-        // Lógica de Status e Cores
         let corClasse = "dot-gray";
-        let classeTexto = "task-title";
         let textoPrazo = tarefa.prazo ? formatarData(tarefa.prazo) : "";
+        let classeTexto = "task-title";
 
         if (tarefa.status === "done") {
           corClasse = "dot-green";
@@ -141,19 +161,16 @@ function carregarTarefas(projetoId) {
           textoPrazo += " (Atrasado!)";
         }
 
-        // --- MONTAGEM SEGURA ---
-
-        // 1. Bolinha
+        // Layout da Tarefa
         const divDot = document.createElement("div");
         divDot.className = `status-dot ${corClasse}`;
 
-        // 2. Conteúdo
         const divContent = document.createElement("div");
         divContent.className = "task-content";
 
         const spanTitulo = document.createElement("span");
         spanTitulo.className = classeTexto;
-        spanTitulo.textContent = tarefa.titulo; // Proteção XSS
+        spanTitulo.textContent = tarefa.titulo;
 
         const smallData = document.createElement("small");
         smallData.className = "task-date";
@@ -162,7 +179,6 @@ function carregarTarefas(projetoId) {
         divContent.appendChild(spanTitulo);
         divContent.appendChild(smallData);
 
-        // 3. Botão Check
         const btnCheck = document.createElement("button");
         btnCheck.className = "check-btn";
         btnCheck.textContent = tarefa.status === "done" ? "↩️" : "✅";
@@ -179,7 +195,6 @@ function carregarTarefas(projetoId) {
 
 function criarTarefa() {
   if (!projetoAtualId) return alert("Selecione um projeto primeiro!");
-
   const tituloInput = document.getElementById("nova-tarefa-titulo");
   const prazoInput = document.getElementById("nova-tarefa-prazo");
 
@@ -201,19 +216,19 @@ function criarTarefa() {
       tituloInput.value = "";
       prazoInput.value = "";
       carregarTarefas(projetoAtualId);
-    })
-    .catch((err) => console.error("Erro ao criar tarefa", err));
+      carregarProjetos(); // Atualiza a barra de progresso na sidebar!
+    });
 }
 
 function toggleConcluir(id, statusAtual) {
   const novoStatus = statusAtual === "done" ? "todo" : "done";
-
   fetch(`/api/tarefas/${id}/status`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status: novoStatus }),
   }).then(() => {
     carregarTarefas(projetoAtualId);
+    carregarProjetos(); // Atualiza a barra de progresso na sidebar!
   });
 }
 

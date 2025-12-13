@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify
-import app as db
+from app import db
 from app.models import Projeto, Tarefa
 
 main = Blueprint('main', __name__)
